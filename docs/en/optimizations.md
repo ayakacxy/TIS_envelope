@@ -2,6 +2,8 @@
 
 [English](optimizations.md) · [简体中文](../zh-CN/optimizations.md) · [Documentation](index.md)
 
+## Maximum envelope
+
 ![Solver and kernel fusion](../../benchmark_results/envelope_optimization.png)
 
 [Editable draw.io](../../benchmark_results/envelope_optimization.drawio) ·
@@ -21,3 +23,22 @@
 
 The figure's performance panel compares selected historical benchmark implementations, including the
 original PyTorch eager formula. [Performance](performance.md) gives the measurement conditions.
+
+## Directional envelope
+
+![Directional envelope and kernel fusion](../../benchmark_results/directional_optimization.png)
+
+[Editable draw.io](../../benchmark_results/directional_optimization.drawio) ·
+[Vector PDF](../../benchmark_results/directional_optimization.pdf)
+
+- **Projection:** each voxel computes two dot products, takes their absolute values and returns
+  twice the smaller one. Directions are supplied per voxel and are not normalized by the solver.
+- **CPU:** NumPy provides a vectorized reference; Numba fuses each voxel's operations in serial and
+  `prange` kernels.
+- **GPU:** Metal reads supported strided MLX views directly; CuPy converts noncontiguous inputs to
+  contiguous FP32 arrays before its fused CUDA kernel. Both custom kernels are forward-only.
+- **Other backends:** JAX and MLX compile their array operations; PyTorch supports eager execution
+  and optional `torch.compile`.
+
+The directional performance panel uses real-head fields and simulated per-voxel unit directions.
+[Performance](performance.md) details the inputs, error checks and timing conditions.

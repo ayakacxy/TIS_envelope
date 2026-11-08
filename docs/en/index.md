@@ -4,6 +4,7 @@
 
 - [Installation](installation.md): install the wheel and backend dependencies.
 - [Usage](usage.md): use the API, select devices and enable compilation.
-- [Algorithm](algorithm.md): definition and piecewise evaluation.
-- [Optimizations](optimizations.md): scaled arithmetic, masks and fused kernels.
+- [Algorithm](algorithm.md): maximum and directional envelope definitions.
+- [Optimizations](optimizations.md): numerical formulation, parallelism and fused kernels.
 - [Performance](performance.md): measurements, figures and reproduction.
+- [v0.3.0 release notes](release_v0.3.0.md): changes and validation.

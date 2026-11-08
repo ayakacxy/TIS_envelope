@@ -2,7 +2,65 @@
 
 [English](../en/performance.md) · [简体中文](performance.md) · [文档](index.md)
 
-## 测试设置
+## 方向包络性能（v0.3.0）
+
+![真实头模型电场的方向包络性能](../../benchmark_results/directional_real_head_all_methods.png)
+
+两台设备使用同一对真实头模型 FP32 电场，各包含 1,328,756 个体素。每个体素的方向为可复现生成的随机单位向量，
+不代表解剖方向。所有方法均与同一 FP32 输入的 float64 计算结果比较；下表涉及的真实头模型测试方法中，
+全部方法的最大绝对误差不超过 2.56e-7 V/m。
+
+| 方法 | 耗时中位数 | 次/秒 |
+| --- | ---: | ---: |
+| Apple M5：Numba CPU，10 线程 | 0.616 ms | 1,623 |
+| Apple M5：Metal GPU | 0.688 ms | 1,454 |
+| Xeon：Numba CPU，32 线程 | 1.369 ms | 731 |
+| RTX 2080 Ti：CuPy CUDA | 0.168 ms | 5,959 |
+
+计时调用公开接口，每组预热 5 次，随机排序并同步测量 31 次；不计输入准备、设备传输和编译。CPU 与 GPU
+分别在独立进程中测量；服务器 CPU 未绑定核心。耗时会受机器负载影响。合成输入规模从 1,000 到 2,000,000
+个体素；图中真实电场点与合成输入曲线分开显示。
+
+| 平台 | CPU | GPU | CPU / GPU 对比 |
+| --- | --- | --- | --- |
+| Apple M5 | [PDF](../../benchmark_results/directional_mac_cpu_performance.pdf) · [PNG](../../benchmark_results/directional_mac_cpu_performance.png) | [PDF](../../benchmark_results/directional_mac_gpu_performance.pdf) · [PNG](../../benchmark_results/directional_mac_gpu_performance.png) | [PDF](../../benchmark_results/directional_mac_cpu_gpu_comparison.pdf) · [PNG](../../benchmark_results/directional_mac_cpu_gpu_comparison.png) |
+| Xeon / RTX 2080 Ti | [PDF](../../benchmark_results/directional_server_cpu_performance.pdf) · [PNG](../../benchmark_results/directional_server_cpu_performance.png) | [PDF](../../benchmark_results/directional_server_gpu_performance.pdf) · [PNG](../../benchmark_results/directional_server_gpu_performance.png) | [PDF](../../benchmark_results/directional_server_cpu_gpu_comparison.pdf) · [PNG](../../benchmark_results/directional_server_cpu_gpu_comparison.png) |
+
+[跨设备排行榜 PDF](../../benchmark_results/directional_real_head_all_methods.pdf) ·
+[优化示意图 PDF](../../benchmark_results/directional_optimization.pdf) ·
+[可编辑示意图](../../benchmark_results/directional_optimization.drawio)
+
+测量数据：[M5 CPU](../../benchmark_results/directional_mac_cpu.json)、
+[M5 GPU](../../benchmark_results/directional_mac_gpu.json)、
+[服务器 CPU](../../benchmark_results/directional_server_cpu.json)和
+[服务器 GPU](../../benchmark_results/directional_server_gpu.json)。JSON 记录逐次耗时、输入与源码哈希及数值误差。
+`benchmarks/benchmark_directional_suite.py` 负责测量；`benchmarks/plot_directional.py` 检查输入和源码一致性并重绘图表。
+真实头模型电场不包含在仓库中。
+
+复现时，在两台设备上准备同一对 FP32 电场数组，分别在独立进程中测量 CPU 和 GPU。例如在 M5 上运行：
+
+```bash
+NUMBA_NUM_THREADS=10 python benchmarks/benchmark_directional_suite.py \
+  --backends numpy numba_serial numba_parallel jax_cpu mlx_cpu \
+  --real-inputs /path/to/e1.npy /path/to/e2.npy --output directional_mac_cpu.json
+NUMBA_NUM_THREADS=10 python benchmarks/benchmark_directional_suite.py \
+  --backends mlx_gpu metal torch_gpu torch_compiled \
+  --real-inputs /path/to/e1.npy /path/to/e2.npy --output directional_mac_gpu.json
+```
+
+CUDA 服务器使用 `NUMBA_NUM_THREADS=32`，CPU 后端指定 `--backends numpy numba_serial numba_parallel jax_cpu`，
+GPU 后端指定 `--backends cupy torch_gpu torch_compiled`。将四份结果复制到同一台机器后重绘：
+
+```bash
+python benchmarks/plot_directional.py \
+  --mac-cpu directional_mac_cpu.json --mac-gpu directional_mac_gpu.json \
+  --server-cpu directional_server_cpu.json --server-gpu directional_server_gpu.json \
+  --output-dir benchmark_outputs
+```
+
+运行需要相应后端依赖、Matplotlib 和对应 GPU 设备。绘图脚本会检查输入和源码哈希是否一致。
+
+## 最大包络测试设置
 
 测试使用同一组真实头模型电场：两组 FP32 数组，各含 **1,328,756 个体素**。一次求解计算全部体素的包络，图表中的“次/秒”由单次耗时中位数换算，数值取整数。
 

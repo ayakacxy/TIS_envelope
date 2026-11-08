@@ -19,9 +19,26 @@ vector per voxel. The result has shape `(N,)`, with the same units as the input 
 assumed finite; the call does not scan for NaN or infinity. See [Algorithm](algorithm.md) for the
 definition.
 
+## Per-voxel directional envelope
+
+Pass `n` as the third argument or as a keyword to compute the envelope in a specified direction
+at each voxel. Omitting `n` retains the maximum-envelope calculation.
+
+```python
+n = np.array([[1., 0., 0.], [1., 0., 0.]], dtype=np.float32)
+result = envelope(e1, e2, n)  # [0., 2.]
+```
+
+`n` must be a finite real array with shape `(N, 3)`, matching the fields. Each row is assumed to be
+a unit vector in the same coordinate system as the corresponding field vectors; inputs are not
+normalized or scanned for unit length or finiteness. A global `(3,)` vector is not accepted. The
+result has shape `(N,)` and the same units as the input fields. Backends, devices and options are
+shared with the maximum solver. The directional dot products use the backend compute precision;
+extreme magnitudes or nearly cancelling projections can overflow or lose precision.
+
 ## Select a backend
 
-`envelope(e1, e2, *, backend="auto", device="auto", parallel=None, compile=False)` supports:
+`envelope(e1, e2, n=None, *, backend="auto", device="auto", parallel=None, compile=False)` supports:
 
 | `backend` | Device | Output | Compute precision |
 | --- | --- | --- | --- |
@@ -52,16 +69,18 @@ from fast_tis_envelope import resolve_backend
 print(resolve_backend(e1, e2))  # numba or numpy
 ```
 
-It returns the backend name; the calculation also checks device availability.
+It returns the backend name; the calculation also checks device availability. `resolve_backend`
+examines only its two arguments. When `n` is supplied to `envelope`, its framework also participates
+in automatic dispatch; mixing native arrays from different frameworks raises an error.
 
 ## Select a device
 
 Specify `backend` and `device` together:
 
 ```python
-cpu = envelope(e1, e2, backend="numba", device="cpu", parallel=True)
-apple = envelope(e1, e2, backend="metal", device="mps:0")
-cuda = envelope(e1, e2, backend="cupy", device="cuda:0")
+cpu = envelope(e1, e2, n, backend="numba", device="cpu", parallel=True)
+apple = envelope(e1, e2, n, backend="metal", device="mps:0")
+cuda = envelope(e1, e2, n, backend="cupy", device="cuda:0")
 torch_cuda = envelope(e1, e2, backend="torch", device="cuda:0")
 ```
 

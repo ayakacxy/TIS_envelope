@@ -2,6 +2,8 @@
 
 [English](../en/optimizations.md) · [简体中文](optimizations.md) · [文档](index.md)
 
+## 最大包络
+
 ![包络求解与融合内核](../../benchmark_results/envelope_optimization.png)
 
 [可编辑 draw.io](../../benchmark_results/envelope_optimization.drawio) ·
@@ -14,3 +16,17 @@
 - **设备执行**：框架数组可跨调用保留在设备上，吞吐量测量时再同步。Metal 直接读取支持的非连续 MLX 视图；CuPy CUDA 内核会将非连续输入转换为连续布局。
 
 图中的性能部分对比了部分历史基准实现，包括原始 PyTorch eager 公式。测量条件见[性能文档](performance.md)。
+
+## 方向包络
+
+![方向包络与融合内核](../../benchmark_results/directional_optimization.png)
+
+[可编辑 draw.io](../../benchmark_results/directional_optimization.drawio) ·
+[矢量 PDF](../../benchmark_results/directional_optimization.pdf)
+
+- **投影计算**：每个体素计算两次点积，取绝对值后输出较小值的两倍。方向逐体素给定，求解器不进行归一化。
+- **CPU**：NumPy 提供向量化参考实现；Numba 将每个体素的运算融合到串行和 `prange` 并行内核。
+- **GPU**：Metal 直接读取支持的非连续 MLX 视图；CuPy 在运行融合 CUDA 内核前将非连续输入转换为连续的 FP32 数组。两种自定义内核仅支持前向计算。
+- **其他后端**：JAX 和 MLX 编译数组运算；PyTorch 支持 eager 执行和可选的 `torch.compile`。
+
+方向包络图中的性能部分使用真实头模型电场和模拟的逐体素单位方向；输入、误差校验和计时条件见[性能文档](performance.md)。

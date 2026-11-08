@@ -2,9 +2,9 @@
 
 <div align="center">
 
-**A fast, portable solver for the maximum temporal interference stimulation envelope.**
+**A fast, portable solver for maximum and directional temporal interference stimulation envelopes.**
 
-[![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-5D5FEF)](pyproject.toml)
+[![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-5D5FEF)](pyproject.toml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue)](LICENSE)
 [![Python: 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![CPU: Numba](https://img.shields.io/badge/CPU-Numba-00A3E0)](docs/en/optimizations.md)
@@ -20,6 +20,8 @@
 
 ## ⚡ Performance
 
+### Maximum envelope
+
 ![Real-head envelope solver performance](benchmark_results/real_head_all_methods.png)
 
 On 1,328,756 real-head voxels, the Metal kernel reached **1,745 calls/s** on Apple M5 and the scaled
@@ -31,12 +33,21 @@ samples. Input preparation, transfer and initial compilation are excluded. CPU a
 measured separately. Timings measure backend calls directly. The figure includes the historical
 PyTorch baseline formula; details and measurements are in [Performance](docs/en/performance.md).
 
+### Directional envelope
+
+![Directional envelope performance](benchmark_results/directional_real_head_all_methods.png)
+
+On the same real-head fields with per-voxel random unit directions, Metal reached **1,454 calls/s**
+on M5 and CuPy reached **5,959 calls/s** on RTX 2080 Ti. These timings use the public API and
+exclude preparation, transfer and compilation. Directions are synthetic, not anatomical; the
+measurement conditions and errors are in [Performance](docs/en/performance.md).
+
 ## 🧠 Features
 
-- Compute maximum TIS envelope amplitudes from paired 3-D fields.
+- Compute maximum or per-voxel directional TIS envelope amplitudes from paired 3-D fields.
 - One Python function for NumPy, Numba, JAX, PyTorch, MLX, Metal and CuPy.
 - Select the backend and device explicitly, or use automatic dispatch.
-- Scaled arithmetic for zero, opposite, nearly equal and widely differing fields.
+- Scaled maximum-envelope arithmetic for zero, opposite, nearly equal and widely differing fields.
 - Numba CPU parallelism and fused, per-voxel Metal and CUDA kernels.
 - Optional JIT or graph compilation; optional GPU dependencies are loaded on demand.
 
@@ -44,9 +55,14 @@ PyTorch baseline formula; details and measurements are in [Performance](docs/en/
 
 ![Envelope solver and kernel fusion](benchmark_results/envelope_optimization.png)
 
-The solver scales and orients each field pair, evaluates the applicable geometric case, and returns
-one envelope amplitude per voxel. Array backends express the cases with masks; the fused GPU kernels
-execute independent voxel calculations in parallel.
+The maximum-envelope solver scales and orients each field pair before evaluating the applicable
+geometric case. The directional solver projects both fields onto the supplied unit direction and
+computes twice the smaller absolute projection. Both return one amplitude per voxel.
+
+![Directional envelope and kernel fusion](benchmark_results/directional_optimization.png)
+
+[Directional editable draw.io](benchmark_results/directional_optimization.drawio) ·
+[Directional vector PDF](benchmark_results/directional_optimization.pdf)
 
 [Algorithm](docs/en/algorithm.md) · [Optimization guide](docs/en/optimizations.md) ·
 [Editable draw.io](benchmark_results/envelope_optimization.drawio) ·
@@ -59,14 +75,14 @@ from the project root with `python -m pip install .`, or build a wheel:
 
 ```bash
 python -m pip wheel . --no-deps -w dist
-python -m pip install ./dist/fast_tis_envelope-0.2.0-py3-none-any.whl
+python -m pip install ./dist/fast_tis_envelope-0.3.0-py3-none-any.whl
 ```
 
 For CPU acceleration or Apple Metal, install the corresponding extra:
 
 ```bash
-python -m pip install './dist/fast_tis_envelope-0.2.0-py3-none-any.whl[cpu]'
-python -m pip install './dist/fast_tis_envelope-0.2.0-py3-none-any.whl[metal]'
+python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[cpu]'
+python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[metal]'
 ```
 
 NVIDIA CUDA uses CuPy; choose a CuPy build compatible with the CUDA environment. JAX and PyTorch are
@@ -82,11 +98,15 @@ from fast_tis_envelope import envelope
 e1 = np.array([[1., 0., 0.], [1., 0., 0.]], dtype=np.float32)
 e2 = np.array([[0., 1., 0.], [1., 0., 0.]], dtype=np.float32)
 
-result = envelope(e1, e2)  # [1.4142135, 2.0]
+result = envelope(e1, e2)  # maximum: [1.4142135, 2.0]
+n = np.array([[1., 0., 0.], [1., 0., 0.]], dtype=np.float32)
+directional = envelope(e1, e2, n)  # directional: [0.0, 2.0]
 ```
 
-For fields of shape `(N, 3)`, the result has shape `(N,)`. Host arrays use Numba on CPU when
-available, otherwise NumPy. Native framework arrays use their own backend.
+For fields and optional unit directions of shape `(N, 3)`, the result has shape `(N,)`. Directions
+must already be unit vectors in the field coordinate system; the function does not normalize or
+check them. Host arrays use Numba on CPU when available, otherwise NumPy. Native framework arrays
+use their own backend.
 
 ## 🐍 Python API
 
@@ -108,9 +128,10 @@ compilation and device selection.
 
 - [Installation](docs/en/installation.md): wheel, source and backend dependencies.
 - [Usage](docs/en/usage.md): API, device selection and compilation.
-- [Algorithm](docs/en/algorithm.md): maximum envelope and piecewise evaluation.
+- [Algorithm](docs/en/algorithm.md): maximum and directional envelopes.
 - [Optimizations](docs/en/optimizations.md): numerical formulation, parallelism and fused kernels.
 - [Performance](docs/en/performance.md): hardware, measurements, figures and reproduction.
+- [v0.3.0 release notes](docs/en/release_v0.3.0.md): changes and validation.
 - [Version 0.1.0](https://github.com/ayakacxy/TIS_envelope/releases/tag/v0.1.0): original JAX
   release.
 

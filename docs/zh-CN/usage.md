@@ -17,9 +17,22 @@ print(result)  # [1.4142135 2.       ]
 `e1` 和 `e2` 是同形状的有限实数数组 `(N, 3)`，每行是一处体素的三维电场。返回 `(N,)` 的最大包络幅值，单位与输入电场相同。函数假定输入有限，不额外扫描 NaN
 和无穷值。计算定义见[算法原理](algorithm.md)。
 
+## 逐点方向包络
+
+将 `n` 作为第三个参数或关键字参数传入，就按每个体素指定的方向求解；不传 `n` 时仍计算最大包络。
+
+```python
+n = np.array([[1., 0., 0.], [1., 0., 0.]], dtype=np.float32)
+result = envelope(e1, e2, n)  # [0., 2.]
+```
+
+`n` 必须是与电场同形状 `(N, 3)` 的有限实数数组。每行假定为与对应电场处于同一坐标系的单位向量；
+函数不会归一化，也不会扫描单位长度或有限性。不接受单个 `(3,)` 方向。结果形状为 `(N,)`，单位与电场相同。
+方向计算与最大包络共用后端、设备和选项。点积按后端精度计算，极端幅值或近乎抵消的投影可能溢出或损失精度。
+
 ## 选择后端
 
-`envelope(e1, e2, *, backend="auto", device="auto", parallel=None, compile=False)` 提供以下后端：
+`envelope(e1, e2, n=None, *, backend="auto", device="auto", parallel=None, compile=False)` 提供以下后端：
 
 | `backend` | 设备 | 返回类型 | 计算精度 |
 | --- | --- | --- | --- |
@@ -48,16 +61,16 @@ from fast_tis_envelope import resolve_backend
 print(resolve_backend(e1, e2))  # numba 或 numpy
 ```
 
-它返回后端名称；实际计算时还会检查设备是否可用。
+它返回后端名称；实际计算时还会检查设备是否可用。`resolve_backend` 只检查传给它的两个参数。调用 `envelope` 并提供 `n` 时，`n` 的数组框架也参与自动选择；混用不同框架的原生数组会报错。
 
 ## 选择设备
 
 同时指定 `backend` 和 `device`：
 
 ```python
-cpu = envelope(e1, e2, backend="numba", device="cpu", parallel=True)
-apple = envelope(e1, e2, backend="metal", device="mps:0")
-cuda = envelope(e1, e2, backend="cupy", device="cuda:0")
+cpu = envelope(e1, e2, n, backend="numba", device="cpu", parallel=True)
+apple = envelope(e1, e2, n, backend="metal", device="mps:0")
+cuda = envelope(e1, e2, n, backend="cupy", device="cuda:0")
 torch_cuda = envelope(e1, e2, backend="torch", device="cuda:0")
 ```
 

@@ -15,7 +15,19 @@ A(\mathbf E_1,\mathbf E_2)
 
 每个体素独立求解。输入为两组形状 `(N, 3)` 的电场，输出为 `(N,)` 的包络幅值；如果电场的单位是 V/m，输出单位也是 V/m。
 
-## 分段计算
+## 方向包络
+
+对于每个体素给定的单位方向 $\mathbf n$，方向包络幅值为
+
+```math
+A_{\mathbf n}=2\min\!\left(|\mathbf E_1\!\cdot\!\mathbf n|,
+                                |\mathbf E_2\!\cdot\!\mathbf n|\right).
+```
+
+令两个投影分别为 $a$ 和 $b$，等价形式为 $\left||a+b|-|a-b|\right|$。当两个投影异号时，
+最外层绝对值不可省略。实现直接计算第一个表达式，结果不大于对应的最大包络。
+
+## 最大包络的分段计算
 
 将一组电场反向，使两者夹角不超过 90°，记调整后的电场为 $\mathbf a,\mathbf b$，并令 $\mathbf d=\mathbf a-\mathbf b$。当两者不相等时：
 
@@ -33,6 +45,6 @@ $2\lVert\mathbf a\rVert$；任一电场为零时结果为零。实现中分别�
 ## 实现方式
 
 NumPy、JAX、PyTorch 和 MLX 使用数组操作表达分段条件；Numba、Metal 和 CuPy
-内核按体素计算。各后端使用相同的最大包络定义，设备、精度和编译选项见[使用说明](usage.md)。
+内核按体素计算。方向包络的数组后端计算两次投影及其最小值；Numba、Metal 和 CuPy 也提供逐体素融合内核。各后端遵循相同定义，设备、精度和编译选项见[使用说明](usage.md)。
 
 [优化实现](optimizations.md) · [性能测试](performance.md)

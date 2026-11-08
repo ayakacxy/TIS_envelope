@@ -1,15 +1,20 @@
-"""Fast, portable maximum-envelope solver for temporal interference stimulation."""
+"""Fast, portable maximum and directional TIS envelope solvers."""
 
 from __future__ import annotations
 
 from .selection import resolve_backend
+from .directional import directional_envelope
 
-__version__ = "0.2.0"
-__all__ = ["envelope", "resolve_backend", "__version__"]
+__version__ = "0.3.0"
+__all__ = ["envelope", "directional_envelope", "resolve_backend", "__version__"]
 
 
-def envelope(e1, e2, *, backend="auto", device="auto", parallel=None, compile=False):
-    """Compute the maximum envelope of two finite real fields of shape (N, 3).
+def envelope(e1, e2, n=None, *, backend="auto", device="auto", parallel=None, compile=False):
+    """Compute maximum or directional envelopes for fields of shape (N, 3).
+
+    Without n, return the maximum envelope. If n is provided, it must be a
+    matching (N, 3) array of finite unit directions, and the directional
+    envelope is returned. Directions are not checked or normalized.
 
     The result has shape (N,) and uses the selected framework's array type.
     Auto selection preserves native framework arrays. Host inputs run on CPU
@@ -19,6 +24,9 @@ def envelope(e1, e2, *, backend="auto", device="auto", parallel=None, compile=Fa
     inputs with at least 50,000 rows. Set compile=True for torch.compile;
     other compiled backends compile by default. Optional dependencies are lazy.
     """
+    if n is not None:
+        return directional_envelope(e1, e2, n, backend=backend, device=device,
+                                    parallel=parallel, compile=compile)
     chosen = resolve_backend(e1, e2, backend=backend, device=device)
     if not isinstance(compile, bool):
         raise TypeError("compile must be a bool")
