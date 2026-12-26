@@ -7,4 +7,6 @@
 - [Algorithm](algorithm.md): maximum and directional envelope definitions.
 - [Optimizations](optimizations.md): numerical formulation, parallelism and fused kernels.
 - [Performance](performance.md): measurements, figures and reproduction.
-- [v0.3.0 release notes](release_v0.3.0.md): changes and validation.
+- [v0.4.0 release notes](release_v0.4.0.md): leadfield projection, externalized GPU kernels and
+  validation.
+- [v0.3.0 release notes](release_v0.3.0.md): directional envelope release.

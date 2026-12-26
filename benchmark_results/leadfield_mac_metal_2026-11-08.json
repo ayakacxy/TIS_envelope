@@ -1,0 +1,64 @@
+{
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "backend": "metal",
+  "shape": [
+    3986268,
+    75
+  ],
+  "leadfield_file_sha256": "cfe8176887b3866c5defb302f9d9d1a8957307a8fdbe90fb3a5102e23a1cdf78",
+  "currents_sha256": "f2ce21f487cdbc919d0b75655b0a62e2fca71e198661a05bd20810a2d8ea1ce3",
+  "input_dtype": "float32",
+  "blas_threads": 10,
+  "warmups": 3,
+  "repeats": 9,
+  "timing": "synchronized public API; resident inputs; input loading, transfer and compilation excluded",
+  "reference": "4096 sampled rows against float64 matrix multiplication",
+  "sample_max_absolute_error": 1.0918165838091909e-07,
+  "sample_mean_absolute_error": 6.401614857893931e-09,
+  "sample_max_error_over_sum_abs_products": 1.3525120864430952e-07,
+  "source_sha256": {
+    "fast_tis_envelope/leadfield.py": "2932cb521b30a4d99e596713a28659d68eb5d0f29236ccefcb0f0491bd4b8067",
+    "fast_tis_envelope/backends/leadfield_mlx.py": "2a0956ec3a923ca28029ee3125aeb672009b95fbc224ac6e330f2a55677f0727",
+    "fast_tis_envelope/selection.py": "e9470ba4b01002e7ee5695d776036af1a2b6b81c87bd2bac1869355d81e66cf5"
+  },
+  "full_field_errors_vs_saved": [
+    {
+      "max_abs": 4.76837158203125e-07,
+      "mean_abs": 7.810068053901461e-09
+    },
+    {
+      "max_abs": 3.5762786865234375e-07,
+      "mean_abs": 7.13743552198421e-09
+    }
+  ],
+  "timings": {
+    "fields": {
+      "median_ms": 10.156833,
+      "samples_ms": [
+        10.784167,
+        10.752291,
+        9.807917,
+        10.235917,
+        9.827375,
+        10.99075,
+        10.156833,
+        9.741459,
+        9.898542
+      ]
+    },
+    "fields_and_maximum_envelope": {
+      "median_ms": 10.17525,
+      "samples_ms": [
+        10.167583,
+        10.068084,
+        10.356333,
+        9.813625,
+        10.384833,
+        10.17525,
+        10.21425,
+        10.392417,
+        9.935875
+      ]
+    }
+  }
+}

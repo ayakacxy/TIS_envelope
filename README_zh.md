@@ -4,7 +4,7 @@
 
 **快速、跨平台的时域干涉刺激最大包络与方向包络求解器。**
 
-[![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-5D5FEF)](pyproject.toml)
+[![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-5D5FEF)](docs/zh-CN/release_v0.4.0.md)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue)](LICENSE)
 [![Python: 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![CPU: Numba](https://img.shields.io/badge/CPU-Numba-00A3E0)](docs/zh-CN/optimizations.md)
@@ -39,6 +39,7 @@
 
 ## 🧠 功能
 
+- 根据先导场和电极电流矩阵计算两组载波电场。
 - 从两组三维电场计算最大或逐点方向 TIS 包络幅值。
 - 通过统一 Python 函数调用 NumPy、Numba、JAX、PyTorch、MLX、Metal 和 CuPy。
 - 自动选择后端，也可指定后端和设备编号。
@@ -68,14 +69,14 @@ wheel：
 
 ```bash
 python -m pip wheel . --no-deps -w dist
-python -m pip install ./dist/fast_tis_envelope-0.3.0-py3-none-any.whl
+python -m pip install ./dist/fast_tis_envelope-0.4.0-py3-none-any.whl
 ```
 
 需要 CPU 加速或 Apple Metal 时，选择相应依赖：
 
 ```bash
-python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[cpu]'
-python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[metal]'
+python -m pip install './dist/fast_tis_envelope-0.4.0-py3-none-any.whl[cpu]'
+python -m pip install './dist/fast_tis_envelope-0.4.0-py3-none-any.whl[metal]'
 ```
 
 NVIDIA CUDA 使用 CuPy，请按 CUDA 环境选择对应构建。JAX 和 PyTorch
@@ -96,6 +97,19 @@ directional = envelope(e1, e2, n)  # 方向包络：[0.0, 2.0]
 ```
 
 输入电场和可选单位方向的形状均为 `(N, 3)`，输出形状为 `(N,)`。方向必须是与电场处于同一坐标系的单位向量；函数不会检查或归一化。主机数组默认使用 Numba CPU，未安装时使用 NumPy；框架数组默认使用其自身后端。
+
+### 由先导场计算电场
+
+```python
+from fast_tis_envelope import fields_from_leadfield, envelope
+
+# 先导场：(3*N, K) 或 (N, 3, K)；电流：(K, 2)
+e1, e2 = fields_from_leadfield(leadfield, currents)
+maximum = envelope(e1, e2)
+directional = envelope(e1, e2, n)
+```
+
+电流矩阵的行与先导场电极列一一对应，两列分别代表两组载波。输入单位须相互匹配，函数不会自动换算单位或添加参考电极。
 
 ## 🐍 Python 接口
 
@@ -118,7 +132,8 @@ print(resolve_backend(e1, e2, backend="auto", device="auto"))
 - [算法原理](docs/zh-CN/algorithm.md)：最大包络与方向包络。
 - [优化实现](docs/zh-CN/optimizations.md)：数值计算、并行与融合内核。
 - [性能测试](docs/zh-CN/performance.md)：硬件、测量、图表与复现。
-- [v0.3.0 更新说明](docs/zh-CN/release_v0.3.0.md)：版本变化与验证。
+- [v0.4.0 更新说明](docs/zh-CN/release_v0.4.0.md)：先导场线性组合、独立 GPU 内核与验证。
+- [v0.3.0 更新说明](docs/zh-CN/release_v0.3.0.md)：方向包络版本变化与验证。
 - [v0.1.0 版本](https://github.com/ayakacxy/TIS_envelope/releases/tag/v0.1.0)：原始 JAX 版本。
 
 ## 📄 引用与许可

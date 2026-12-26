@@ -30,6 +30,32 @@ result = envelope(e1, e2, n)  # [0., 2.]
 函数不会归一化，也不会扫描单位长度或有限性。不接受单个 `(3,)` 方向。结果形状为 `(N,)`，单位与电场相同。
 方向计算与最大包络共用后端、设备和选项。点积按后端精度计算，极端幅值或近乎抵消的投影可能溢出或损失精度。
 
+## 从先导场计算载波电场
+
+当电极电流变化时，可以使用 `fields_from_leadfield` 计算两组载波电场：
+
+```python
+from fast_tis_envelope import fields_from_leadfield, envelope
+
+# K 个先导场电极列，两列载波电流
+# leadfield：(3*N, K) 或 (N, 3, K)；currents：(K, 2)
+e1, e2 = fields_from_leadfield(leadfield, currents, backend="numba")
+maximum = envelope(e1, e2, backend="numba")
+directional = envelope(e1, e2, n, backend="numba")
+```
+
+电流矩阵的两列分别对应两组载波电场。`(3*N, K)` 布局按 `体素0-x`、`体素0-y`、`体素0-z`、
+`体素1-x` 的顺序排列行；电流的每一行必须与先导场对应列的电极一致。对于只包含非参考电极列的参考电极先导场，
+应按非参考电极列的顺序传入电流，并沿用原先导场的参考约定。函数不会添加参考电极或强制电流平衡。
+
+输入应为有限实数。函数不转换单位：例如先导场为 V/m per A 时，电流应使用 A；先导场为 V/m per mA 时使用 mA。
+返回两组 `(N, 3)` 电场。重复使用 GPU 时，建议提前将先导场和电流放到设备上，避免每次调用重新传输。
+NumPy/Numba 路径使用安装环境中的 BLAS 计算线性组合；BLAS 线程设置与包络求解的 Numba 线程池是两回事。
+
+Metal 使用自定义 FP32 投影内核；MLX 使用 FP32 数组归约，避免其默认 GPU 矩阵乘法的 TF32 路径。
+Metal 投影及 Metal、CuPy 包络自定义内核仅支持前向计算；如果需要贯穿投影和包络的梯度，应选择可微数组后端，
+并注意包络在分段边界不可微。
+
 ## 选择后端
 
 `envelope(e1, e2, n=None, *, backend="auto", device="auto", parallel=None, compile=False)` 提供以下后端：

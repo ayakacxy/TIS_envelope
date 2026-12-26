@@ -4,7 +4,7 @@
 
 **A fast, portable solver for maximum and directional temporal interference stimulation envelopes.**
 
-[![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-5D5FEF)](pyproject.toml)
+[![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-5D5FEF)](docs/en/release_v0.4.0.md)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue)](LICENSE)
 [![Python: 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![CPU: Numba](https://img.shields.io/badge/CPU-Numba-00A3E0)](docs/en/optimizations.md)
@@ -44,6 +44,7 @@ measurement conditions and errors are in [Performance](docs/en/performance.md).
 
 ## 🧠 Features
 
+- Compute two carrier fields from a leadfield and electrode-current matrix.
 - Compute maximum or per-voxel directional TIS envelope amplitudes from paired 3-D fields.
 - One Python function for NumPy, Numba, JAX, PyTorch, MLX, Metal and CuPy.
 - Select the backend and device explicitly, or use automatic dispatch.
@@ -75,14 +76,14 @@ from the project root with `python -m pip install .`, or build a wheel:
 
 ```bash
 python -m pip wheel . --no-deps -w dist
-python -m pip install ./dist/fast_tis_envelope-0.3.0-py3-none-any.whl
+python -m pip install ./dist/fast_tis_envelope-0.4.0-py3-none-any.whl
 ```
 
 For CPU acceleration or Apple Metal, install the corresponding extra:
 
 ```bash
-python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[cpu]'
-python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[metal]'
+python -m pip install './dist/fast_tis_envelope-0.4.0-py3-none-any.whl[cpu]'
+python -m pip install './dist/fast_tis_envelope-0.4.0-py3-none-any.whl[metal]'
 ```
 
 NVIDIA CUDA uses CuPy; choose a CuPy build compatible with the CUDA environment. JAX and PyTorch are
@@ -108,6 +109,20 @@ must already be unit vectors in the field coordinate system; the function does n
 check them. Host arrays use Numba on CPU when available, otherwise NumPy. Native framework arrays
 use their own backend.
 
+### Fields from a leadfield
+
+```python
+from fast_tis_envelope import fields_from_leadfield, envelope
+
+# leadfield: (3*N, K) or (N, 3, K); currents: (K, 2)
+e1, e2 = fields_from_leadfield(leadfield, currents)
+maximum = envelope(e1, e2)
+directional = envelope(e1, e2, n)
+```
+
+The current rows follow the leadfield electrode columns, and the two columns represent the two
+carriers. Use consistent physical units; no unit conversion or reference electrode is added.
+
 ## 🐍 Python API
 
 ```python
@@ -131,7 +146,9 @@ compilation and device selection.
 - [Algorithm](docs/en/algorithm.md): maximum and directional envelopes.
 - [Optimizations](docs/en/optimizations.md): numerical formulation, parallelism and fused kernels.
 - [Performance](docs/en/performance.md): hardware, measurements, figures and reproduction.
-- [v0.3.0 release notes](docs/en/release_v0.3.0.md): changes and validation.
+- [v0.4.0 release notes](docs/en/release_v0.4.0.md): leadfield projection, externalized GPU
+  kernels and validation.
+- [v0.3.0 release notes](docs/en/release_v0.3.0.md): directional envelope release.
 - [Version 0.1.0](https://github.com/ayakacxy/TIS_envelope/releases/tag/v0.1.0): original JAX
   release.
 

@@ -2,6 +2,36 @@
 
 [English](performance.md) · [简体中文](../zh-CN/performance.md) · [Documentation](index.md)
 
+## Leadfield projection (v0.4.0)
+
+The following measurements include the public projection API, with a resident FP32 leadfield and
+two current columns. The pipeline measurement additionally evaluates the maximum envelope. Each
+case used 3 warmups and the median of 9 synchronized calls; loading, device transfer and initial
+compilation are excluded. CPU projection uses BLAS; its thread limit and the Numba envelope thread
+count were both 10 on M5 and 32 on the server. The server CPU affinity was not fixed.
+
+| Dataset and backend | Voxels × electrode columns | Projection | Projection + envelope |
+| --- | ---: | ---: | ---: |
+| M5 CPU, Numba / BLAS | 1,328,756 × 75 | 24.54 ms | 26.73 ms |
+| M5 Metal | 1,328,756 × 75 | 10.16 ms | 10.18 ms |
+| Xeon CPU, Numba / BLAS | 135,707 × 75 | 4.49 ms | 6.33 ms |
+| RTX 2080 Ti, CuPy | 135,707 × 75 | 0.419 ms | 0.451 ms |
+
+The machines used **different real leadfields**, so these numbers are not a cross-device speedup
+comparison. The M5 test used an existing electrode-current configuration with 16 active columns;
+all 75 columns were included in the timed multiplication. Its fields agreed with saved E1/E2
+(maximum absolute differences 4.77e-7 and 3.58e-7 V/m for Metal). The server test used seeded
+random currents for performance testing and checked 4,096 sampled rows against FP64; its maximum
+error divided by the sum of absolute products was 2.43e-7. These random currents are not a physical
+stimulation configuration.
+
+Records: [M5 CPU](../../benchmark_results/leadfield_mac_numba_2026-11-08.json) ·
+[M5 Metal](../../benchmark_results/leadfield_mac_metal_2026-11-08.json) ·
+[server CPU](../../benchmark_results/leadfield_server_numba_2026-11-08.json) ·
+[server CUDA](../../benchmark_results/leadfield_server_cupy_2026-11-08.json).
+`benchmarks/benchmark_leadfield.py --help` describes the inputs and timing options; the script
+requires `threadpoolctl`. Real leadfield files are not included.
+
 ## Directional-envelope performance (v0.3.0)
 
 ![Directional envelope on real-head fields](../../benchmark_results/directional_real_head_all_methods.png)

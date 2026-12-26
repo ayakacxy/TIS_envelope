@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast-tis-envelope"
-version = "0.3.0"
-description = "Fast multi-backend maximum and directional envelope solver for temporal interference stimulation"
+version = "0.4.0"
+description = "Fast multi-backend leadfield projection and envelope solver for temporal interference stimulation"
 readme = "README.md"
 requires-python = ">=3.9"
 license = {file = "LICENSE"}
@@ -26,6 +26,9 @@ license-files = ["LICENSE", "licenses/LICENSE-v1-MIT.txt"]
 
 [tool.setuptools.packages.find]
 include = ["fast_tis_envelope*", "tis_envelope*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.cuh", "*.cu", "*.metal"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

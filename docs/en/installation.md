@@ -25,11 +25,11 @@ python -m pip install '.[jax,torch]'    # JAX + PyTorch
 
 ## Install the release wheel
 
-Download `fast_tis_envelope-0.3.0-py3-none-any.whl` from the
-[v0.3.0 Release](https://github.com/ayakacxy/TIS_envelope/releases/tag/v0.3.0), then run:
+Download `fast_tis_envelope-0.4.0-py3-none-any.whl` from the
+[v0.4.0 Release](https://github.com/ayakacxy/TIS_envelope/releases/tag/v0.4.0), then run:
 
 ```bash
-python -m pip install fast_tis_envelope-0.3.0-py3-none-any.whl
+python -m pip install fast_tis_envelope-0.4.0-py3-none-any.whl
 ```
 
 ## Build and install a wheel
@@ -38,12 +38,12 @@ Build from the project root, then install the base wheel or an extra:
 
 ```bash
 python -m pip wheel . --no-deps -w dist
-python -m pip install ./dist/fast_tis_envelope-0.3.0-py3-none-any.whl
+python -m pip install ./dist/fast_tis_envelope-0.4.0-py3-none-any.whl
 ```
 
 ```bash
-python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[cpu]'
-python -m pip install './dist/fast_tis_envelope-0.3.0-py3-none-any.whl[metal]'
+python -m pip install './dist/fast_tis_envelope-0.4.0-py3-none-any.whl[cpu]'
+python -m pip install './dist/fast_tis_envelope-0.4.0-py3-none-any.whl[metal]'
 ```
 
 ## NVIDIA CUDA

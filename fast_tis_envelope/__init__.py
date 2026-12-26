@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from .selection import resolve_backend
 from .directional import directional_envelope
+from .leadfield import fields_from_leadfield
 
-__version__ = "0.3.0"
-__all__ = ["envelope", "directional_envelope", "resolve_backend", "__version__"]
+__version__ = "0.4.0"
+__all__ = ["envelope", "directional_envelope", "fields_from_leadfield", "resolve_backend", "__version__"]
 
 
 def envelope(e1, e2, n=None, *, backend="auto", device="auto", parallel=None, compile=False):

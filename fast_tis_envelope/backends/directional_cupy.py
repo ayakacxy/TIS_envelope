@@ -1,18 +1,10 @@
 """Fused CUDA directional envelope kernel."""
 import cupy as cp
 import numpy as np
+from .._kernels import load_kernel
 from ..directional import _validate_shapes
 
-_kernel = cp.RawKernel(r'''
-extern "C" __global__ void directional(const float* a, const float* b, const float* d, float* out, int n) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i >= n) return;
-    size_t j = (size_t)i * 3;
-    float x = a[j]*d[j]+a[j+1]*d[j+1]+a[j+2]*d[j+2];
-    float y = b[j]*d[j]+b[j+1]*d[j+1]+b[j+2]*d[j+2];
-    out[i] = 2.0f * fminf(fabsf(x), fabsf(y));
-}
-''', 'directional')
+_kernel = cp.RawKernel(load_kernel(__package__, "directional.cuh"), "directional")
 
 
 def directional_cupy(a, b, d):

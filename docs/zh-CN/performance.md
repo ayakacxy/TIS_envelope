@@ -2,6 +2,30 @@
 
 [English](../en/performance.md) · [简体中文](performance.md) · [文档](index.md)
 
+## 先导场线性组合性能（v0.4.0）
+
+以下测量调用公开接口，先导场和两列电流为常驻设备的 FP32 数组；全流程另外计算最大包络。每组预热 3 次，
+同步测量 9 次并取中位数，不包含文件加载、设备传输和首次编译。CPU 线性组合使用 BLAS；BLAS 线程上限与
+Numba 包络线程数在 M5 上均为 10，服务器上均为 32；服务器 CPU 未绑定核心。
+
+| 数据与后端 | 体素数 × 先导场电极列数 | 线性组合 | 线性组合 + 包络 |
+| --- | ---: | ---: | ---: |
+| M5 CPU，Numba / BLAS | 1,328,756 × 75 | 24.54 ms | 26.73 ms |
+| M5 Metal | 1,328,756 × 75 | 10.16 ms | 10.18 ms |
+| Xeon CPU，Numba / BLAS | 135,707 × 75 | 4.49 ms | 6.33 ms |
+| RTX 2080 Ti，CuPy | 135,707 × 75 | 0.419 ms | 0.451 ms |
+
+两台设备使用的是**不同的真实先导场**，不能直接用表中数据比较跨设备加速比。M5 测试采用已有电极电流配置，
+其中 16 列非零；计时仍计算全部 75 列。Metal 的 E1/E2 与已保存电场的最大绝对差分别为
+4.77e-7 和 3.58e-7 V/m。服务器使用固定种子的随机电流进行性能测试，并对 4,096 个采样行与 FP64 比较；
+最大绝对误差除以对应绝对乘积和为 2.43e-7。随机电流不代表物理刺激方案。
+
+测量记录：[M5 CPU](../../benchmark_results/leadfield_mac_numba_2026-11-08.json) ·
+[M5 Metal](../../benchmark_results/leadfield_mac_metal_2026-11-08.json) ·
+[服务器 CPU](../../benchmark_results/leadfield_server_numba_2026-11-08.json) ·
+[服务器 CUDA](../../benchmark_results/leadfield_server_cupy_2026-11-08.json)。
+`benchmarks/benchmark_leadfield.py --help` 可查看输入与计时选项；脚本需要 `threadpoolctl`，真实先导场文件不包含在仓库中。
+
 ## 方向包络性能（v0.3.0）
 
 ![真实头模型电场的方向包络性能](../../benchmark_results/directional_real_head_all_methods.png)

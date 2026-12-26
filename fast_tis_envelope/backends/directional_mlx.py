@@ -1,6 +1,7 @@
 """Compiled MLX and fused strided Metal directional kernels."""
 import mlx.core as mx
 import numpy as np
+from .._kernels import load_kernel
 from ..directional import _validate_shapes
 
 
@@ -23,16 +24,13 @@ def directional_mlx(a, b, d):
     return _ops(*_prepare(a, b, d))
 
 
-_kernel = mx.fast.metal_kernel(name="tis_directional_strided_float32", input_names=["a", "b", "d"],
-    output_names=["out"], ensure_row_contiguous=False, source=r"""
-    uint i = thread_position_in_grid.x;
-    long ai = (long)i * a_strides[0], bi = (long)i * b_strides[0], di = (long)i * d_strides[0];
-    long ak = a_strides[1], bk = b_strides[1], dk = d_strides[1];
-    float3 x = float3(a[ai], a[ai+ak], a[ai+2*ak]);
-    float3 y = float3(b[bi], b[bi+bk], b[bi+2*bk]);
-    float3 n = float3(d[di], d[di+dk], d[di+2*dk]);
-    out[i] = 2.0f * metal::min(metal::abs(metal::dot(x,n)), metal::abs(metal::dot(y,n)));
-""")
+_kernel = mx.fast.metal_kernel(
+    name="tis_directional_strided_float32",
+    input_names=["a", "b", "d"],
+    output_names=["out"],
+    ensure_row_contiguous=False,
+    source=load_kernel(__package__, "directional_strided.metal"),
+)
 
 
 def directional_metal(a, b, d):

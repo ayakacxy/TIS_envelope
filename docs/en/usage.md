@@ -36,6 +36,37 @@ result has shape `(N,)` and the same units as the input fields. Backends, device
 shared with the maximum solver. The directional dot products use the backend compute precision;
 extreme magnitudes or nearly cancelling projections can overflow or lose precision.
 
+## Form carrier fields from a leadfield
+
+Use `fields_from_leadfield` to calculate the carrier fields when electrode currents change:
+
+```python
+from fast_tis_envelope import fields_from_leadfield, envelope
+
+# K leadfield columns and two carrier-current columns
+# leadfield: (3*N, K) or (N, 3, K); currents: (K, 2)
+e1, e2 = fields_from_leadfield(leadfield, currents, backend="numba")
+maximum = envelope(e1, e2, backend="numba")
+directional = envelope(e1, e2, n, backend="numba")
+```
+
+The two current columns correspond to the two carrier fields. In `(3*N, K)` layout, rows are
+ordered `voxel0-x`, `voxel0-y`, `voxel0-z`, then `voxel1-x`, and so on. Each current row must
+correspond to the same electrode as the leadfield column. For a reference-based leadfield with
+only non-reference columns, supply currents in that column order and preserve the original
+reference convention. The function does not add a reference electrode or enforce current balance.
+
+Inputs must contain finite real numbers. Units are not converted: for example, a leadfield in
+V/m per A needs currents in A; if it is in V/m per mA, use mA. The function returns two `(N, 3)`
+arrays. For repeated GPU calls, put the leadfield and currents on the device first; explicit
+placement of host inputs on every call can repeat the transfer. NumPy/Numba use the installed BLAS
+for projection, so BLAS thread settings are distinct from Numba's envelope thread pool.
+
+Metal uses a custom FP32 projection kernel; MLX uses FP32 array reductions to avoid its default
+GPU matrix-multiplication TF32 path. The custom Metal projection and Metal/CuPy envelope kernels are
+forward-only; for gradients through projection and envelope, choose a differentiable array backend
+and account for the envelope's nondifferentiable boundaries.
+
 ## Select a backend
 
 `envelope(e1, e2, n=None, *, backend="auto", device="auto", parallel=None, compile=False)` supports:

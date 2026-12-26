@@ -16,7 +16,9 @@
 - **CPU parallelism:** Numba compiles serial and `prange` kernels. The caller can select parallel
   execution and control the thread pool.
 - **Fused GPU kernels:** the Metal and CuPy CUDA implementations calculate one voxel per GPU thread,
-  combining the case selection and envelope calculation in one custom kernel.
+  combining the case selection and envelope calculation in one custom kernel. Standalone `.cuh` and
+  `.metal` sources live under `fast_tis_envelope/backends/kernels/` and are loaded via
+  `fast_tis_envelope._kernels`.
 - **Device execution:** keep framework arrays on their device across calls and synchronize when
   measuring throughput. Metal reads supported strided MLX views directly; CuPy's CUDA kernel copies
   noncontiguous inputs to a contiguous layout.
@@ -42,3 +44,12 @@ original PyTorch eager formula. [Performance](performance.md) gives the measurem
 
 The directional performance panel uses real-head fields and simulated per-voxel unit directions.
 [Performance](performance.md) details the inputs, error checks and timing conditions.
+
+## Leadfield projection
+
+`fields_from_leadfield` multiplies a `(3*N, K)` leadfield by two current columns to form both
+carrier fields. CPU uses the installed BLAS. CUDA uses CuPy matrix multiplication; Metal uses a
+fused FP32 per-row reduction (`leadfield_pair.metal`) for both currents. MLX uses compiled array
+reductions rather than GPU matmul, whose default TF32 mode can reduce input precision. PyTorch and
+JAX use their array matrix multiplication. See [usage](usage.md) for input layout, units and
+reference conventions.

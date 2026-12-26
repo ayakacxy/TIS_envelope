@@ -1,0 +1,55 @@
+{
+  "platform": "Linux-5.0.0-23-generic-x86_64-with-glibc2.31",
+  "backend": "cupy",
+  "shape": [
+    407121,
+    75
+  ],
+  "leadfield_file_sha256": "320495bdb0b8cf3aa1a761fe8ff1bc793ea00310876b72c7060ccb9ef13fbee8",
+  "currents_sha256": "5389049c77b6c306d59e741b335c2f2de85342865ac46e2cc1a4dd23ffc47b94",
+  "input_dtype": "float32",
+  "blas_threads": 32,
+  "warmups": 3,
+  "repeats": 9,
+  "timing": "synchronized public API; resident inputs; input loading, transfer and compilation excluded",
+  "reference": "4096 sampled rows against float64 matrix multiplication",
+  "sample_max_absolute_error": 0.0009509053161309566,
+  "sample_mean_absolute_error": 5.955071596208672e-05,
+  "sample_max_error_over_sum_abs_products": 2.4263716362080483e-07,
+  "source_sha256": {
+    "fast_tis_envelope/leadfield.py": "2932cb521b30a4d99e596713a28659d68eb5d0f29236ccefcb0f0491bd4b8067",
+    "fast_tis_envelope/backends/leadfield_mlx.py": "2a0956ec3a923ca28029ee3125aeb672009b95fbc224ac6e330f2a55677f0727",
+    "fast_tis_envelope/selection.py": "e9470ba4b01002e7ee5695d776036af1a2b6b81c87bd2bac1869355d81e66cf5"
+  },
+  "full_field_errors_vs_saved": null,
+  "timings": {
+    "fields": {
+      "median_ms": 0.419211,
+      "samples_ms": [
+        0.419211,
+        0.516364,
+        0.438006,
+        0.436991,
+        0.436124,
+        0.41664,
+        0.413931,
+        0.413666,
+        0.411983
+      ]
+    },
+    "fields_and_maximum_envelope": {
+      "median_ms": 0.450909,
+      "samples_ms": [
+        0.45537,
+        0.45374,
+        0.453866,
+        0.450909,
+        0.449933,
+        0.449203,
+        0.449016,
+        0.451259,
+        0.448619
+      ]
+    }
+  }
+}
